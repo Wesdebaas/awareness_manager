@@ -4,7 +4,7 @@ night, end) and every message the AM wrote to its KB (decision, observation, bel
 activegoal); round robin and the oracle write their own decisions.
 
 ros2 run awareness_evaluation simulate <scenario's day folder> <events file> [policy]
-policy: awareness_manager (the default), awareness_manager_no_anticipation, round_robin_item_places,
+policy: awareness_manager (the default), awareness_manager_without_anticipation, round_robin_possible_places,
 round_robin_all_places or oracle
 """
 
@@ -21,10 +21,10 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from .oracle import Oracle
 from .round_robin import RoundRobin
 
-# The AM, the AM that is not told which goals to expect, round robin over the places an item can be or over every
-# place, and the oracle.
-POLICIES = ['awareness_manager', 'awareness_manager_no_anticipation', 'round_robin_item_places', 'round_robin_all_places',
-            'oracle']
+# The AM, the AM that is not told which goals to expect, round robin over the possible places (where an item can be) or
+# over all places, and the oracle.
+POLICIES = ['awareness_manager', 'awareness_manager_without_anticipation', 'round_robin_possible_places',
+            'round_robin_all_places', 'oracle']
 
 
 class RecordingKB(LocalKB):

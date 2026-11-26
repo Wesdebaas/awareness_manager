@@ -18,18 +18,18 @@ from .paths import RUNS  # noqa: E402
 from .score import MINUTES  # noqa: E402
 from .simulate import POLICIES  # noqa: E402
 
-LABELS = {'awareness_manager': 'awareness manager', 'awareness_manager_no_anticipation': 'awareness manager without anticipation',
-          'round_robin_item_places': 'round robin, item places', 'round_robin_all_places': 'round robin, all places',
+LABELS = {'awareness_manager': 'awareness manager', 'awareness_manager_without_anticipation': 'awareness manager without anticipation',
+          'round_robin_possible_places': 'round robin over possible places', 'round_robin_all_places': 'round robin over all places',
           'oracle': 'oracle'}
-BAR_LABELS = {'awareness_manager': 'awareness\nmanager', 'awareness_manager_no_anticipation': 'awareness\nmanager\nwithout\nanticipation',
-              'round_robin_item_places': 'round robin,\nitem places', 'round_robin_all_places': 'round robin,\nall places',
+BAR_LABELS = {'awareness_manager': 'awareness\nmanager', 'awareness_manager_without_anticipation': 'awareness\nmanager\nwithout\nanticipation',
+              'round_robin_possible_places': 'round robin\nover possible\nplaces', 'round_robin_all_places': 'round robin\nover all\nplaces',
               'oracle': 'oracle'}
 TITLES = {'uniform': 'items placed evenly, ignoring votes', 'conceptnet': 'items placed by ConceptNet votes'}
 
 # Colour, marker, line style per policy. Chosen: Okabe and Ito's colour-blind safe colours; marker and line style
 # repeat the difference without colour.
-STYLES = {'awareness_manager': ('#0072B2', 'o', '-'), 'awareness_manager_no_anticipation': ('#CC79A7', 'D', '-.'),
-          'round_robin_item_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':'),
+STYLES = {'awareness_manager': ('#0072B2', 'o', '-'), 'awareness_manager_without_anticipation': ('#CC79A7', 'D', '-.'),
+          'round_robin_possible_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':'),
           'oracle': ('#000000', 'v', (0, (1, 1)))}
 
 # Fill and hatch per state. Chosen: greys and a hatch, so they never look like a policy's colour and read in print.

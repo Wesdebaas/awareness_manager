@@ -6,7 +6,7 @@ class RoundRobin:
 
     def __init__(self, am, record, every_place=False):
         """am: the AM after its knowledge is asserted; only its places and its cost are used. every_place: all places;
-        otherwise only those the AM has a belief about, the places an item can be."""
+        otherwise only the possible places: those the AM has a belief about."""
         linked = {target for _, target, _ in am.relevance.a}
         self.actions = [action for action in am.knowledge.actions if every_place or action[1] in linked]
         self.cost = am.decision.cost
