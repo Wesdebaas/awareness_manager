@@ -49,24 +49,51 @@ def result(events):
 
 
 def since_start(events):
-    """(percent correct per minute since a goal became active, seconds until every item it needs is correct at once), the
-    means over the goals. A goal for which that never happens counts its whole length."""
+    """{goal: (percent correct per minute since it became active, seconds until every item it needs is correct at once or
+    None if that never happens, seconds it was active)}."""
     run = steps(events)
-    goals = []   # per goal: [(from, until, share of the needed items correct)]
+    goals = {}   # per goal: [(from, until, share of the needed items correct)]
     for step, following in zip(run, run[1:]):
         if not step['needs']:
             continue
         if step['happened'] == f"goal: {step['goal']}":
-            goals.append([])
+            assert step['goal'] not in goals, f"{step['goal']} becomes active twice in one run"
+            goals[step['goal']] = []
         share = sum(state(step, item) == 'correct' for item in step['needs']) / len(step['needs'])
-        goals[-1].append((step['t'], following['t'], share))
-    minutes, found = [], []
-    for goal in goals:
-        start = goal[0][0]
-        minutes.append([100 / 60 * sum(share * max(0, min(until, start + m + 60) - max(since, start + m))
-                                       for since, until, share in goal) for m in range(0, MINUTES * 60, 60)])
-        found.append(next((since for since, until, share in goal if share == 1 and until > since), goal[-1][1]) - start)
-    return [sum(minute) / len(goals) for minute in zip(*minutes)], sum(found) / len(goals)
+        goals[step['goal']].append((step['t'], following['t'], share))
+    result = {}
+    for goal, parts in goals.items():
+        start = parts[0][0]
+        minutes = [100 / 60 * sum(share * max(0, min(until, start + m + 60) - max(since, start + m))
+                                  for since, until, share in parts) for m in range(0, MINUTES * 60, 60)]
+        found = next((since - start for since, until, share in parts if share == 1 and until > since), None)
+        result[goal] = (minutes, found, parts[-1][1] - start)
+    return result
+
+
+def looks(events):
+    """{goal: (looks while it is active, those that see an item it needs)}."""
+    counts = {}
+    for step in steps(events):
+        if step['goal'] is None or not step['happened'].startswith('looks at'):
+            continue
+        sees = any(step['seen'].get(item) == (step['robot'], step['t']) for item in step['needs'])
+        total, seeing = counts.get(step['goal'], (0, 0))
+        counts[step['goal']] = (total + 1, seeing + sees)
+    return counts
+
+
+def wrong_spells(events):
+    """{goal: (moves while it is active that make an item it needs go from correct to wrong, mean seconds until that item
+    is no longer wrong)}. A spell lasts at most until the run ends."""
+    run = steps(events)
+    spells = {}
+    for i, (before, step) in enumerate(zip(run, run[1:]), 1):
+        for item in step['needs']:
+            if state(before, item) == 'correct' and state(step, item) == 'wrong':
+                end = next((later['t'] for later in run[i:] if state(later, item) != 'wrong'), run[-1]['t'])
+                spells.setdefault(step['goal'], []).append(end - step['t'])
+    return {goal: (len(lengths), sum(lengths) / len(lengths)) for goal, lengths in spells.items()}
 
 
 def percent(counts, which='correct'):
