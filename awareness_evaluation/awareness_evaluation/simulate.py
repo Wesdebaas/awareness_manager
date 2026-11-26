@@ -1,11 +1,11 @@
 """The awareness manager, or the round robin baseline, run through a scenario without ROS nodes: one program, one
 second at a time, on LocalKB. Writes events.jsonl, one JSON object per line: what the world did (start, goal, move, look,
 night, end) and every message the AM wrote to its KB (decision, observation, beliefs, assertion, expectedgoal,
-activegoal); round robin writes its own decisions.
+activegoal); round robin and the oracle write their own decisions.
 
 ros2 run awareness_evaluation simulate <scenario's day folder> <events file> [policy]
-policy: awareness_manager (the default), awareness_manager_no_anticipation, round_robin_item_places or
-round_robin_all_places
+policy: awareness_manager (the default), awareness_manager_no_anticipation, round_robin_item_places,
+round_robin_all_places or oracle
 """
 
 import json
@@ -18,11 +18,13 @@ from awareness_node.local_kb import LocalKB
 from awareness_scenario.timeline import ASSERTION, GOAL, NIGHT, World, settings, timetable
 from rosidl_runtime_py.convert import message_to_ordereddict
 
+from .oracle import Oracle
 from .round_robin import RoundRobin
 
-# The AM, the AM that is not told which goals to expect, and round robin over the places an item can be or over every
-# place.
-POLICIES = ['awareness_manager', 'awareness_manager_no_anticipation', 'round_robin_item_places', 'round_robin_all_places']
+# The AM, the AM that is not told which goals to expect, round robin over the places an item can be or over every
+# place, and the oracle.
+POLICIES = ['awareness_manager', 'awareness_manager_no_anticipation', 'round_robin_item_places', 'round_robin_all_places',
+            'oracle']
 
 
 class RecordingKB(LocalKB):
@@ -60,8 +62,12 @@ def run(folder, events, policy='awareness_manager'):
     am.start()
     for name in run['knowledge']:
         am.assert_knowledge((folder.parent / name).read_text(), 0)
-    chooser = RoundRobin(am, record, every_place=policy == 'round_robin_all_places') \
-        if policy.startswith('round_robin') else am
+    if policy.startswith('round_robin'):
+        chooser = RoundRobin(am, record, every_place=policy == 'round_robin_all_places')
+    elif policy == 'oracle':
+        chooser = Oracle(am, record, world, arrivals)
+    else:
+        chooser = am
     if policy == 'awareness_manager':
         for arrival, goal in arrivals:
             am.expect_goal(goal, arrival)

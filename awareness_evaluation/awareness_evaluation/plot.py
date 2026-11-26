@@ -19,15 +19,18 @@ from .score import MINUTES  # noqa: E402
 from .simulate import POLICIES  # noqa: E402
 
 LABELS = {'awareness_manager': 'awareness manager', 'awareness_manager_no_anticipation': 'awareness manager without anticipation',
-          'round_robin_item_places': 'round robin, item places', 'round_robin_all_places': 'round robin, all places'}
+          'round_robin_item_places': 'round robin, item places', 'round_robin_all_places': 'round robin, all places',
+          'oracle': 'oracle'}
 BAR_LABELS = {'awareness_manager': 'awareness\nmanager', 'awareness_manager_no_anticipation': 'awareness\nmanager\nwithout\nanticipation',
-              'round_robin_item_places': 'round robin,\nitem places', 'round_robin_all_places': 'round robin,\nall places'}
+              'round_robin_item_places': 'round robin,\nitem places', 'round_robin_all_places': 'round robin,\nall places',
+              'oracle': 'oracle'}
 TITLES = {'uniform': 'items placed evenly, ignoring votes', 'conceptnet': 'items placed by ConceptNet votes'}
 
 # Colour, marker, line style per policy. Chosen: Okabe and Ito's colour-blind safe colours; marker and line style
 # repeat the difference without colour.
 STYLES = {'awareness_manager': ('#0072B2', 'o', '-'), 'awareness_manager_no_anticipation': ('#CC79A7', 'D', '-.'),
-          'round_robin_item_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':')}
+          'round_robin_item_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':'),
+          'oracle': ('#000000', 'v', (0, (1, 1)))}
 
 # Fill and hatch per state. Chosen: greys and a hatch, so they never look like a policy's colour and read in print.
 STATES = {'correct': ('0.35', ''), 'wrong': ('white', '//'), 'unknown': ('0.8', '')}
@@ -52,7 +55,7 @@ def correct(rows, file):
     """One panel per placement: the mean over seeds as a line, every seed as a dot."""
     figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(9, 4))
     for axis, placement in zip(axes, PLACEMENTS):
-        for shift, policy in zip((-0.09, -0.03, 0.03, 0.09), POLICIES):   # dots of the policies side by side
+        for shift, policy in zip((-0.12, -0.06, 0, 0.06, 0.12), POLICIES):   # dots of the policies side by side
             colour, marker, line = STYLES[policy]
             runs = [row for row in rows if row['placement'] == placement and row['policy'] == policy]
             persistences = sorted({row['persistence'] for row in runs})
