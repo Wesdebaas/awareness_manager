@@ -4,8 +4,8 @@ night, end) and every message the AM wrote to its KB (decision, observation, bel
 activegoal); round robin and the oracle write their own decisions.
 
 ros2 run awareness_evaluation simulate <scenario's day folder> <events file> [policy]
-policy: awareness_manager (the default), awareness_manager_without_anticipation, round_robin_possible_places,
-round_robin_all_places or oracle
+policy: awareness_manager (the default), awareness_manager_without_anticipation, awareness_manager_without_staleness,
+round_robin_possible_places, round_robin_all_places or oracle
 """
 
 import json
@@ -21,10 +21,10 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from .oracle import Oracle
 from .round_robin import RoundRobin
 
-# The AM, the AM that is not told which goals to expect, round robin over the possible places (where an item can be) or
-# over all places, and the oracle.
-POLICIES = ['awareness_manager', 'awareness_manager_without_anticipation', 'round_robin_possible_places',
-            'round_robin_all_places', 'oracle']
+# The AM, the AM that is not told which goals to expect, the AM that never looks at a place again, round robin over the
+# possible places (where an item can be) or over all places, and the oracle.
+POLICIES = ['awareness_manager', 'awareness_manager_without_anticipation', 'awareness_manager_without_staleness',
+            'round_robin_possible_places', 'round_robin_all_places', 'oracle']
 
 
 class RecordingKB(LocalKB):
@@ -68,7 +68,11 @@ def run(folder, events, policy='awareness_manager'):
         chooser = Oracle(am, record, world, arrivals)
     else:
         chooser = am
-    if policy == 'awareness_manager':
+    if policy == 'awareness_manager_without_staleness':
+        # E = 1 until the belief is observed, 0 after: what was observed is believed to hold for ever.
+        observations = am.staleness.observations
+        am.staleness.e = lambda belief, t: 1.0 if observations.last_observation(belief) is None else 0.0
+    if policy.startswith('awareness_manager') and policy != 'awareness_manager_without_anticipation':
         for arrival, goal in arrivals:
             am.expect_goal(goal, arrival)
 
