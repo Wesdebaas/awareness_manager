@@ -84,7 +84,7 @@ Times and C are in seconds of simulation time. Gazebo shows only the robot and t
 Compares the AM with itself without anticipation, and with two round robins, which observe places in turn, in `kitchen_30`, a kitchen with 30 places.
 
 ```bash
-ros2 run awareness_evaluation evaluate                           # 160 runs, about 7 minutes: prints a table, writes results.csv
+ros2 run awareness_evaluation evaluate                           # 280 runs, about 20 minutes: prints a table, writes results.csv
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz

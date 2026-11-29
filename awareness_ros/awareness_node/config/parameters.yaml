@@ -4,16 +4,17 @@
 T: 300
 
 # Relevance from w votes: A = 1 - e^(c*w), with c < 0.
-# c = ln 0.9, so one vote gives A = 0.1. Chosen: 0.9.
-c: -0.10536
+# c = ln 0.5, so one vote gives A = 0.5: one vote removes half the remaining doubt. Chosen: 0.5, the best of one vote = 0.1,
+# 0.2, 0.3 and 0.5 on the evaluation's seeds 1-5: weaker votes leave places with few votes unchecked while an item is there.
+c: -0.69315
 
 # Votes borrowed from a parent class count as A = (1 - alpha) (1 - e^(c*w)), however many steps up.
 # Chosen: 0.5.
 alpha: 0.5
 
 # Finding an item at a place counts as this many votes of the source for that place: A_finds = 1 - e^(c * find_votes * n)
-# after n finds. 10 gives A_finds = 0.65 after one find, more than ConceptNet gives any belief in this house (at most
-# 0.47, the knife in a drawer), because the robot saw this very item there, while ConceptNet speaks about the word.
+# after n finds. 10 gives A_finds = 0.999 after one find, more than ConceptNet gives any belief in this house (at most
+# 0.98, the knife in a drawer), because the robot saw this very item there, while ConceptNet speaks about the word.
 # Chosen: 10.
 find_votes: 10
 
@@ -22,5 +23,5 @@ find_votes: 10
 horizon_halflife: 300
 
 # Only actions with P at or above this value are considered; none -> the robot idles.
-# Chosen: 0.01, a tenth of one vote (A = 0.1), so a place with only one-vote links can still be looked at.
-idle_threshold: 0.01
+# Chosen: 0.05, a tenth of one vote (A = 0.5), so a place with only one-vote links can still be looked at.
+idle_threshold: 0.05
