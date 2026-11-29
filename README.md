@@ -87,6 +87,7 @@ Compares the AM with itself without anticipation, and with two round robins, whi
 ros2 run awareness_evaluation evaluate                           # 320 runs, about 25 minutes: prints a table, writes results.csv
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
 ros2 run awareness_evaluation sweep_persistence                  # AM and round robin over 22 values of mu, 10 seeds: runs/sweep_persistence
+ros2 run awareness_evaluation make_house awareness_evaluation/runs/house_54 2 1  # kitchen_30 with its places where an item can be x 2: 54 places
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz
 ```
