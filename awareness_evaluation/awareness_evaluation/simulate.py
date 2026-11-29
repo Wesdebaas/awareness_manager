@@ -5,7 +5,7 @@ activegoal); round robin and the oracle write their own decisions.
 
 ros2 run awareness_evaluation simulate <scenario's day folder> <events file> [policy]
 policy: awareness_manager (the default), awareness_manager_without_anticipation, awareness_manager_without_staleness,
-round_robin_possible_places, round_robin_all_places or oracle
+awareness_manager_with_equal_relevance, round_robin_possible_places, round_robin_all_places or oracle
 """
 
 import json
@@ -21,10 +21,11 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from .oracle import Oracle
 from .round_robin import RoundRobin
 
-# The AM, the AM that is not told which goals to expect, the AM that never looks at a place again, round robin over the
-# possible places (where an item can be) or over all places, and the oracle.
+# The AM, the AM that is not told which goals to expect, the AM that never looks at a place again, the AM that knows where
+# an item can be but not which place is more likely, round robin over the possible places (where an item can be) or over
+# all places, and the oracle.
 POLICIES = ['awareness_manager', 'awareness_manager_without_anticipation', 'awareness_manager_without_staleness',
-            'round_robin_possible_places', 'round_robin_all_places', 'oracle']
+            'awareness_manager_with_equal_relevance', 'round_robin_possible_places', 'round_robin_all_places', 'oracle']
 
 
 class RecordingKB(LocalKB):
@@ -59,6 +60,10 @@ def run(folder, events, policy='awareness_manager'):
 
     record('start', 0, position=position, locations=dict(sorted(world.where.items())),
            threshold=am.decision.parameters['idle_threshold'], policy=policy)
+    if policy == 'awareness_manager_with_equal_relevance':
+        # A = 1 for every belief, before the beliefs are first derived; the places stay the same.
+        derive = am.relevance.beliefs
+        am.relevance.beliefs = lambda goal: {belief: {**how, 'A': 1.0} for belief, how in derive(goal).items()}
     am.start()
     for name in run['knowledge']:
         am.assert_knowledge((folder.parent / name).read_text(), 0)
