@@ -84,7 +84,7 @@ Times and C are in seconds of simulation time. Gazebo shows only the robot and t
 Compares the AM with itself without anticipation, and with two round robins, which observe places in turn, in `kitchen_30`, a kitchen with 30 places.
 
 ```bash
-ros2 run awareness_evaluation evaluate                           # 280 runs, about 20 minutes: prints a table, writes results.csv
+ros2 run awareness_evaluation evaluate                           # 320 runs, about 25 minutes: prints a table, writes results.csv
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz
@@ -98,7 +98,7 @@ Run `evaluate` first; everything is written to `awareness_evaluation/runs/evalua
 | placement | where items start and move to. `conceptnet`, items placed by ConceptNet votes: likelier at places with more votes; `uniform`, items placed evenly, ignoring votes: every kind of place related to the item is equally likely |
 | μ | 240, 480, 960 or 1920 s |
 | seed | 1 to 5, for the random draws |
-| policy | `awareness_manager`; `awareness_manager_without_anticipation`: not told which goals to expect; `awareness_manager_without_staleness`: E = 1 until a belief is observed, 0 after; `awareness_manager_with_equal_relevance`: A = 1 for every belief; `round_robin_possible_places`: the possible places, those the AM has a belief about; `round_robin_all_places`: all places; `oracle`: knows where every item is now, looks only where a needed item is not placed correctly |
+| policy | `awareness_manager`; `awareness_manager_without_anticipation`: not told which goals to expect; `awareness_manager_without_staleness`: E = 1 until a belief is observed, 0 after; `awareness_manager_with_equal_relevance`: A = 1 for every belief; `awareness_manager_without_relevance`: A = 1 for every needed item at every place; `round_robin_possible_places`: the possible places, those the AM has a belief about; `round_robin_all_places`: all places; `oracle`: knows where every item is now, looks only where a needed item is not placed correctly |
 
 Measure: while a goal is active, the share of time in which the observations place the items it needs where they really are
 (`correct`), elsewhere (`wrong`) or nowhere (`unknown`: not yet observed, or missing where last observed), averaged over

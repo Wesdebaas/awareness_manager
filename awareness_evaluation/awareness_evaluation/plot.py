@@ -21,20 +21,23 @@ from .simulate import POLICIES  # noqa: E402
 LABELS = {'awareness_manager': 'awareness manager', 'awareness_manager_without_anticipation': 'awareness manager without anticipation',
           'awareness_manager_without_staleness': 'awareness manager without staleness',
           'awareness_manager_with_equal_relevance': 'awareness manager with equal relevance',
+          'awareness_manager_without_relevance': 'awareness manager without relevance',
           'round_robin_possible_places': 'round robin over possible places', 'round_robin_all_places': 'round robin over all places',
           'oracle': 'oracle'}
 BAR_LABELS = {'awareness_manager': 'awareness\nmanager', 'awareness_manager_without_anticipation': 'awareness\nmanager\nwithout\nanticipation',
               'awareness_manager_without_staleness': 'awareness\nmanager\nwithout\nstaleness',
               'awareness_manager_with_equal_relevance': 'awareness\nmanager\nwith equal\nrelevance',
+              'awareness_manager_without_relevance': 'awareness\nmanager\nwithout\nrelevance',
               'round_robin_possible_places': 'round robin\nover possible\nplaces', 'round_robin_all_places': 'round robin\nover all\nplaces',
               'oracle': 'oracle'}
 TITLES = {'uniform': 'items placed evenly, ignoring votes', 'conceptnet': 'items placed by ConceptNet votes'}
 
-# Colour, marker, line style per policy. Chosen: Okabe and Ito's colour-blind safe colours; marker and line style
-# repeat the difference without colour.
+# Colour, marker, line style per policy. Chosen: Okabe and Ito's colour-blind safe colours, grey once those are used
+# up; marker and line style repeat the difference without colour.
 STYLES = {'awareness_manager': ('#0072B2', 'o', '-'), 'awareness_manager_without_anticipation': ('#CC79A7', 'D', '-.'),
           'awareness_manager_without_staleness': ('#D55E00', 'P', (0, (3, 1, 1, 1, 1, 1))),
           'awareness_manager_with_equal_relevance': ('#56B4E9', 'X', (0, (6, 2))),
+          'awareness_manager_without_relevance': ('#999999', '*', (0, (8, 2, 1, 2))),
           'round_robin_possible_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':'),
           'oracle': ('#000000', 'v', (0, (1, 1)))}
 
@@ -61,7 +64,7 @@ def correct(rows, file):
     """One panel per placement: the mean over seeds as a line, every seed as a dot."""
     figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(9, 4))
     for axis, placement in zip(axes, PLACEMENTS):
-        for shift, policy in zip((-0.18, -0.12, -0.06, 0, 0.06, 0.12, 0.18), POLICIES):   # dots of the policies side by side
+        for shift, policy in zip((-0.21, -0.15, -0.09, -0.03, 0.03, 0.09, 0.15, 0.21), POLICIES):   # dots of the policies side by side
             colour, marker, line = STYLES[policy]
             runs = [row for row in rows if row['placement'] == placement and row['policy'] == policy]
             persistences = sorted({row['persistence'] for row in runs})

@@ -5,7 +5,8 @@ activegoal); round robin and the oracle write their own decisions.
 
 ros2 run awareness_evaluation simulate <scenario's day folder> <events file> [policy]
 policy: awareness_manager (the default), awareness_manager_without_anticipation, awareness_manager_without_staleness,
-awareness_manager_with_equal_relevance, round_robin_possible_places, round_robin_all_places or oracle
+awareness_manager_with_equal_relevance, awareness_manager_without_relevance, round_robin_possible_places,
+round_robin_all_places or oracle
 """
 
 import json
@@ -22,10 +23,11 @@ from .oracle import Oracle
 from .round_robin import RoundRobin
 
 # The AM, the AM that is not told which goals to expect, the AM that never looks at a place again, the AM that knows where
-# an item can be but not which place is more likely, round robin over the possible places (where an item can be) or over
-# all places, and the oracle.
+# an item can be but not which place is more likely, the AM that does not know where an item can be, round robin over
+# the possible places (where an item can be) or over all places, and the oracle.
 POLICIES = ['awareness_manager', 'awareness_manager_without_anticipation', 'awareness_manager_without_staleness',
-            'awareness_manager_with_equal_relevance', 'round_robin_possible_places', 'round_robin_all_places', 'oracle']
+            'awareness_manager_with_equal_relevance', 'awareness_manager_without_relevance', 'round_robin_possible_places',
+            'round_robin_all_places', 'oracle']
 
 
 class RecordingKB(LocalKB):
@@ -64,6 +66,17 @@ def run(folder, events, policy='awareness_manager'):
         # A = 1 for every belief, before the beliefs are first derived; the places stay the same.
         derive = am.relevance.beliefs
         am.relevance.beliefs = lambda goal: {belief: {**how, 'A': 1.0} for belief, how in derive(goal).items()}
+    if policy == 'awareness_manager_without_relevance':
+        # A = 1 for every needed item at every place: the AM does not know where items can be.
+        derive = am.relevance.beliefs
+        none = {'w': 0.0, 'discount': 1.0, 'from': [], 'edges': [], 'finds': 0}
+
+        def every_place(goal):
+            derived = derive(goal)
+            places = sorted({target for _, target in am.knowledge.targets()})
+            return {(item, place, am.knowledge.claim): {**derived.get((item, place, am.knowledge.claim), none), 'A': 1.0}
+                    for item in sorted(am.knowledge.items(goal)) for place in places}
+        am.relevance.beliefs = every_place
     am.start()
     for name in run['knowledge']:
         am.assert_knowledge((folder.parent / name).read_text(), 0)
