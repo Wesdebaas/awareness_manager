@@ -18,5 +18,6 @@ setup(
                                       f'replay = {package_name}.replay:main',
                                       f'score = {package_name}.score:main',
                                       f'evaluate = {package_name}.evaluate:main',
-                                      f'plot = {package_name}.plot:main']},
+                                      f'plot = {package_name}.plot:main',
+                                      f'sweep_persistence = {package_name}.sweep_persistence:main']},
 )

@@ -38,8 +38,8 @@ GOAL_COLUMNS = ['placement', 'places', 'persistence', 'am persistence', 'seed', 
        'seconds until no longer wrong'] + MINUTE_COLUMNS
 
 
-def condition(job):
-    """Makes the condition's scenario copy, draws its world, runs every policy. Returns (one row per policy, one row per
+def condition(job, policies=POLICIES):
+    """Makes the condition's scenario copy, draws its world, runs the policies. Returns (one row per policy, one row per
     policy and goal)."""
     scenario, out, placement, persistence, seed = job
     folder = out / f'{placement}_mu{persistence}_seed{seed}'
@@ -59,7 +59,7 @@ def condition(job):
     # The persistence the AM is told; equal to the world's in every condition so far.
     am_persistence = persistence
     rows, goal_rows = [], []
-    for policy in POLICIES:
+    for policy in policies:
         events = folder / f'{policy}.events.jsonl'
         with open(events, 'w') as f:
             run(folder / 'day', f, policy)

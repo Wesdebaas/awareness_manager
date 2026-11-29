@@ -86,6 +86,7 @@ Compares the AM with itself without anticipation, and with two round robins, whi
 ```bash
 ros2 run awareness_evaluation evaluate                           # 320 runs, about 25 minutes: prints a table, writes results.csv
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
+ros2 run awareness_evaluation sweep_persistence                  # AM and round robin over 22 values of mu, 10 seeds: runs/sweep_persistence
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz
 ```
@@ -109,6 +110,10 @@ Second measure: `correct` per minute since a goal became active, and the seconds
 ![Needed items correct per minute since the goal became active](docs/results/since_start.png)
 
 Mean of the goals, persistences and seeds.
+
+![Needed items correct per mu: the AM and round robin over possible places](docs/results/sweep_persistence.png)
+
+`sweep_persistence`: items placed by votes, 22 values of μ, 10 seeds; a dot per seed, the line through the means.
 
 ![The replay window and RViz](docs/architecture/replay_window_rviz.png)
 
