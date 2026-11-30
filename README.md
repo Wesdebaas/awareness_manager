@@ -88,6 +88,7 @@ ros2 run awareness_evaluation evaluate                           # 320 runs, abo
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
 ros2 run awareness_evaluation sweep_persistence                  # AM and round robin over 22 values of mu, 10 seeds: runs/sweep_persistence
 ros2 run awareness_evaluation make_house awareness_evaluation/runs/house_54 2 1  # kitchen_30 with its places where an item can be x 2: 54 places
+ros2 run awareness_evaluation sweep_places                       # 4 policies in houses of 30 to 126 places, two series, mu 60/240/1920, 10 seeds: runs/sweep_places
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz
 ```
@@ -115,6 +116,12 @@ Mean of the goals, persistences and seeds.
 ![Needed items correct per mu: the AM and round robin over possible places](docs/results/sweep_persistence.png)
 
 `sweep_persistence`: items placed by votes, 22 values of μ, 10 seeds; a dot per seed, the line through the means.
+
+![Needed items correct per number of places, more places where an item can be](docs/results/sweep_places_possible.png)
+
+![Needed items correct per number of places, more places where no item can be](docs/results/sweep_places_no_item.png)
+
+`sweep_places`: houses from kitchen_30 made with `make_house`, items placed by votes, μ 60 / 240 / 1920, 10 seeds; a dot per seed, the line through the means.
 
 ![The replay window and RViz](docs/architecture/replay_window_rviz.png)
 

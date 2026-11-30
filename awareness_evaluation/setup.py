@@ -20,5 +20,6 @@ setup(
                                       f'evaluate = {package_name}.evaluate:main',
                                       f'plot = {package_name}.plot:main',
                                       f'sweep_persistence = {package_name}.sweep_persistence:main',
-                                      f'make_house = {package_name}.make_house:main']},
+                                      f'make_house = {package_name}.make_house:main',
+                                      f'sweep_places = {package_name}.sweep_places:main']},
 )
