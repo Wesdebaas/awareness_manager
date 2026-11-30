@@ -24,12 +24,6 @@ LABELS = {'awareness_manager': 'awareness manager', 'awareness_manager_without_a
           'awareness_manager_without_relevance': 'awareness manager without relevance',
           'round_robin_possible_places': 'round robin over possible places', 'round_robin_all_places': 'round robin over all places',
           'oracle': 'oracle'}
-BAR_LABELS = {'awareness_manager': 'awareness\nmanager', 'awareness_manager_without_anticipation': 'awareness\nmanager\nwithout\nanticipation',
-              'awareness_manager_without_staleness': 'awareness\nmanager\nwithout\nstaleness',
-              'awareness_manager_with_equal_relevance': 'awareness\nmanager\nwith equal\nrelevance',
-              'awareness_manager_without_relevance': 'awareness\nmanager\nwithout\nrelevance',
-              'round_robin_possible_places': 'round robin\nover possible\nplaces', 'round_robin_all_places': 'round robin\nover all\nplaces',
-              'oracle': 'oracle'}
 TITLES = {'uniform': 'items placed evenly, ignoring votes', 'conceptnet': 'items placed by ConceptNet votes'}
 
 # Colour, marker, line style per policy. Chosen: Okabe and Ito's colour-blind safe colours, grey once those are used
@@ -60,9 +54,15 @@ def mean(values):
     return sum(values) / len(values)
 
 
+def legend_below(figure, axis, room):
+    """The legend of axis's lines below the panels, so it covers no data; room: the share of the height it takes."""
+    figure.legend(*axis.get_legend_handles_labels(), loc='lower center', ncol=3, fontsize='small')
+    figure.tight_layout(rect=(0, room, 1, 1))
+
+
 def correct(rows, file):
     """One panel per placement: the mean over seeds as a line, every seed as a dot."""
-    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(9, 4))
+    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(10, 5))
     for axis, placement in zip(axes, PLACEMENTS):
         for shift, policy in zip((-0.21, -0.15, -0.09, -0.03, 0.03, 0.09, 0.15, 0.21), POLICIES):   # dots of the policies side by side
             colour, marker, line = STYLES[policy]
@@ -79,33 +79,31 @@ def correct(rows, file):
         axis.set_title(TITLES[placement])
         axis.set_xlabel('persistence μ (s)')
     axes[0].set_ylabel('needed items correct (% of goal time)')
-    axes[0].legend(fontsize='small')
-    figure.tight_layout()
+    legend_below(figure, axes[0], 0.17)
     figure.savefig(file, dpi=150)
 
 
 def states(rows, file):
-    """One panel per placement: per policy, the mean shares correct, wrong and unknown over every run."""
-    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(9, 4))
+    """One panel per placement: per policy a bar, the mean shares correct, wrong and unknown over every run."""
+    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(10, 4))
     for axis, placement in zip(axes, PLACEMENTS):
-        bottom = [0.0] * len(POLICIES)
+        left = [0.0] * len(POLICIES)
         for state, (fill, hatch) in STATES.items():
-            heights = [mean([row[state] for row in rows if row['placement'] == placement and row['policy'] == policy])
-                       for policy in POLICIES]
-            axis.bar([BAR_LABELS[policy] for policy in POLICIES], heights, bottom=bottom,
-                     color=fill, hatch=hatch, edgecolor='black', label=state)
-            bottom = [b + h for b, h in zip(bottom, heights)]
+            widths = [mean([row[state] for row in rows if row['placement'] == placement and row['policy'] == policy])
+                      for policy in POLICIES]
+            axis.barh([LABELS[policy] for policy in POLICIES], widths, left=left,
+                      color=fill, hatch=hatch, edgecolor='black', label=state)
+            left = [a + w for a, w in zip(left, widths)]
         axis.set_title(TITLES[placement])
-        axis.tick_params(axis='x', labelsize='x-small')
-    axes[0].set_ylabel('needed items (% of goal time)')
-    axes[-1].legend(loc='center left', bbox_to_anchor=(1, 0.5))   # beside the bars, not over them
-    figure.tight_layout()
+        axis.set_xlabel('needed items (% of goal time)')
+    axes[0].invert_yaxis()   # the first policy on top
+    legend_below(figure, axes[0], 0.1)
     figure.savefig(file, dpi=150)
 
 
 def since_start(rows, file):
     """One panel per placement: per policy, the mean over every run, per minute since a goal became active."""
-    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(9, 4))
+    figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(10, 5))
     for axis, placement in zip(axes, PLACEMENTS):
         for policy in POLICIES:
             colour, marker, line = STYLES[policy]
@@ -116,8 +114,7 @@ def since_start(rows, file):
         axis.set_title(TITLES[placement])
         axis.set_xlabel('minute since the goal became active')
     axes[0].set_ylabel('needed items correct (%)')
-    axes[-1].legend(fontsize='small')
-    figure.tight_layout()
+    legend_below(figure, axes[0], 0.17)
     figure.savefig(file, dpi=150)
 
 
