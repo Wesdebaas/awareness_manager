@@ -15,7 +15,8 @@ from awareness_node.local_kb import LocalKB
 AM = 'http://example.org/awareness-manager#'
 
 # uniform: every kind of place ConceptNet links the item to has the same chance. conceptnet: a kind's chance is in
-# proportion to ConceptNet's votes for the item there, the world the AM's relevance assumes.
+# proportion to ConceptNet's votes for the item there, to the power peak. Either way one of the kind's places is then
+# drawn evenly, so a place's chance is its kind's divided by the kind's number of places; the AM's A is per kind.
 PLACEMENTS = ['uniform', 'conceptnet']
 
 
@@ -45,12 +46,13 @@ def query(folder, knowledge, sparql):
     return [(row['a'].value.split('#')[-1], row['b'].value.split('#')[-1]) for row in store.query(sparql)]
 
 
-def draw(rng, kinds, placement, now=None):
-    """A kind, by the placement, then one of its places with equal chance; never the place the item is at now."""
+def draw(rng, kinds, placement, now=None, peak=1):
+    """A kind, by the placement, then one of its places with equal chance; never the place the item is at now. peak: the
+    votes' power, 1 in proportion to the votes, 0 as uniform, higher mostly the kind with the most votes."""
     names = sorted(kinds)
     while True:
         if placement == 'conceptnet':
-            kind = rng.choices(names, weights=[kinds[name][1] for name in names])[0]
+            kind = rng.choices(names, weights=[kinds[name][1] ** peak for name in names])[0]
         else:
             kind = rng.choice(names)
         place = rng.choice(kinds[kind][0])
@@ -58,7 +60,7 @@ def draw(rng, kinds, placement, now=None):
             return place
 
 
-def write_world(folder, seed, placement):
+def write_world(folder, seed, placement, peak=1):
     """Draws the scenario's day/world.ttl and day/world_events.csv. Returns (items, moves)."""
     rng = random.Random(seed)
     with open(folder / 'run.yaml') as f:
@@ -67,7 +69,7 @@ def write_world(folder, seed, placement):
     persistence = {item: float(mu) for item, mu in query(folder, run['knowledge'],
                    f'SELECT ?a ?b WHERE {{ ?a <{AM}persistence> ?b }}')}
 
-    start = {item: draw(rng, places[item], placement) for item in sorted(places)}
+    start = {item: draw(rng, places[item], placement, peak=peak) for item in sorted(places)}
     moves = []
     for item in sorted(places):
         t, at = 0, start[item]
@@ -76,14 +78,14 @@ def write_world(folder, seed, placement):
             t += max(1, round(rng.expovariate(1 / persistence[item])))
             if t >= run['run_length']:
                 break
-            at = draw(rng, places[item], placement, at)
+            at = draw(rng, places[item], placement, at, peak)
             moves.append((t, item, at))
     moves.sort(key=lambda move: move[0])
 
     with open(folder / 'day' / 'world.ttl', 'w') as f:
         f.write(f'@prefix am: <{AM}> .\n\n')
         f.write(f'# Where every item really is at t = 0; world_events.csv changes it. Drawn by draw_moves, seed {seed}, '
-                f'placement {placement}.\n')
+                f'placement {placement}, peak {peak}.\n')
         for item in sorted(start):
             f.write(f'am:{item} am:isAt am:{start[item]} .\n')
     with open(folder / 'day' / 'world_events.csv', 'w') as f:

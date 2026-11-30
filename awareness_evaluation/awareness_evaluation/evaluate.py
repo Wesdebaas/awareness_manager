@@ -38,9 +38,9 @@ GOAL_COLUMNS = ['placement', 'places', 'persistence', 'am persistence', 'seed', 
        'seconds until no longer wrong'] + MINUTE_COLUMNS
 
 
-def condition(job, policies=POLICIES):
-    """Makes the condition's scenario copy, draws its world, runs the policies. Returns (one row per policy, one row per
-    policy and goal)."""
+def condition(job, policies=POLICIES, peak=1):
+    """Makes the condition's scenario copy, draws its world (peak: see draw_moves), runs the policies. Returns (one row
+    per policy, one row per policy and goal)."""
     scenario, out, placement, persistence, seed = job
     folder = out / f'{placement}_mu{persistence}_seed{seed}'
     shutil.rmtree(folder, ignore_errors=True)
@@ -53,7 +53,7 @@ def condition(job, policies=POLICIES):
         (folder / name).write_text(turtle)
         changed += n
     assert changed, f'no am:persistence in {knowledge}'
-    write_world(folder, seed, placement)
+    write_world(folder, seed, placement, peak)
     places = len({place for place, _ in query(folder, knowledge,
                   f'SELECT ?a ?b WHERE {{ ?a a <{AM}Place> , ?b . FILTER(?b != <{AM}Place>) }}')})
     # The persistence the AM is told; equal to the world's in every condition so far.
