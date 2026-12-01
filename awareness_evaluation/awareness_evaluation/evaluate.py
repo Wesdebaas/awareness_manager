@@ -25,9 +25,9 @@ from .steps import read, steps
 # 480 s, from about one move per round robin round (244 s over 24 places) to one per eight rounds.
 PERSISTENCES = [240, 480, 960, 1920]
 
-# Chosen: 10, as in sweep_breakdown, enough to see whether one policy wins in most seeds; every seed's score is in
-# results.csv. Seeds 1-5 were used while designing; the reported runs use new ones.
-SEEDS = list(range(101, 111))
+# Chosen: 30, as in sweep_breakdown: the margin of a difference shrinks with the square root of the number of seeds,
+# and 30 gives margins of about 0.5 to 2 points in this kitchen. Seeds below 101 were used while designing.
+SEEDS = list(range(101, 131))
 
 SHARES = ['correct', 'wrong', 'unknown', 'all items']
 MINUTE_COLUMNS = [f'minute {m + 1}' for m in range(MINUTES)]
