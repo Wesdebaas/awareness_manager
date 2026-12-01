@@ -81,15 +81,15 @@ Times and C are in seconds of simulation time. Gazebo shows only the robot and t
 
 ## Evaluation
 
-Compares the AM with itself without anticipation, and with two round robins, which observe places in turn, in `kitchen_30`, a kitchen with 30 places.
+Compares the AM with four ablations of itself, two round robins, which observe places in turn, and an oracle, in `kitchen_30`, a kitchen with 30 places.
 
 ```bash
-ros2 run awareness_evaluation evaluate                           # 320 runs, about 25 minutes: prints a table, writes results.csv
+ros2 run awareness_evaluation evaluate                           # 640 runs, about 25 minutes: prints a table, writes results.csv
 ros2 run awareness_evaluation plot                               # correct.png, states.png and since_start.png, from results.csv
 ros2 run awareness_evaluation sweep_persistence                  # AM and round robin over 22 values of mu, 10 seeds: runs/sweep_persistence
 ros2 run awareness_evaluation make_house awareness_evaluation/runs/house_54 2 1  # kitchen_30 with its places where an item can be x 2: 54 places
 ros2 run awareness_evaluation sweep_places                       # 4 policies in houses of 30 to 126 places, two series, mu 60/240/1920, 10 seeds: runs/sweep_places
-ros2 run awareness_evaluation sweep_breakdown                    # breakfast's needed items correct, one setting changed at a time (mu and places plotted, votes^k printed as a table), 4 policies, 10 seeds: runs/sweep_breakdown
+ros2 run awareness_evaluation sweep_breakdown --seeds 30         # breakfast's needed items correct, one setting changed at a time (mu and places plotted, votes^k printed as a table), 4 policies, about 2.5 hours: runs/sweep_breakdown
 ros2 run awareness_evaluation score conceptnet_mu960_seed2       # one condition, per policy
 ros2 run awareness_evaluation replay conceptnet_mu960_seed2      # step through the AM's run, with RViz
 ```
@@ -101,7 +101,7 @@ Run `evaluate` first; everything is written to `awareness_evaluation/runs/evalua
 |---|---|
 | placement | where items start and move to. `conceptnet`, items placed by ConceptNet votes: likelier at places with more votes; `uniform`, items placed evenly, ignoring votes: every kind of place related to the item is equally likely |
 | μ | 240, 480, 960 or 1920 s |
-| seed | 1 to 5, for the random draws |
+| seed | 101 to 110, for the random draws (1 to 5 were used while designing) |
 | policy | `awareness_manager`; `awareness_manager_without_anticipation`: not told which goals to expect; `awareness_manager_without_staleness`: E = 1 until a belief is observed, 0 after; `awareness_manager_with_equal_relevance`: A = 1 for every belief; `awareness_manager_without_relevance`: A = 1 for every needed item at every place; `round_robin_possible_places`: the possible places, those the AM has a belief about; `round_robin_all_places`: all places; `oracle`: knows where every item is now, looks only where a needed item is not placed correctly |
 
 Measure: while a goal is active, the share of time in which the observations place the items it needs where they really are
@@ -116,19 +116,47 @@ Mean of the goals, persistences and seeds.
 
 ![Needed items correct per mu: the AM and round robin over possible places](docs/results/sweep_persistence.png)
 
-`sweep_persistence`: items placed by votes, 22 values of μ, 10 seeds; a dot per seed, the line through the means.
+`sweep_persistence`: items placed by votes, 22 values of μ, seeds 1 to 10 (run while designing); a dot per seed, the line through the means.
 
 ![Needed items correct per number of places, more places where an item can be](docs/results/sweep_places_possible.png)
 
 ![Needed items correct per number of places, more places where no item can be](docs/results/sweep_places_no_item.png)
 
-`sweep_places`: houses from kitchen_30 made with `make_house`, items placed by votes, μ 60 / 240 / 1920, 10 seeds; a dot per seed, the line through the means.
+`sweep_places`: houses from kitchen_30 made with `make_house`, items placed by votes, μ 60 / 240 / 1920, seeds 1 to 10 (run while designing); a dot per seed, the line through the means.
 
 ![Breakfast's needed items correct per mu](docs/results/breakdown_mu.png)
 
 ![Breakfast's needed items correct per number of places](docs/results/breakdown_house.png)
 
-`sweep_breakdown`: breakfast, the goal that starts with nothing known; from kitchen_30, μ 240, items placed by votes, one setting changed at a time, 10 seeds; a dot per seed, the line through the means.
+`sweep_breakdown`: breakfast, the goal that starts with nothing known; from kitchen_30, μ 240, items placed by votes, one setting changed at a time, seeds 101 to 130; a dot per seed, the line through the means.
+
+Needed items correct (%) per goal in `kitchen_30`, μ 240, items placed by votes, seeds 101 to 110 (`runs/evaluation/goals.csv`);
+over the goals: wrong, unknown, correct in the first minute of a goal:
+
+| | breakfast | lunch | dinner | wrong | unknown | minute 1 |
+|---|---|---|---|---|---|---|
+| awareness manager | 71.3 | 75.1 | 76.1 | 12.9 | 12.9 | 53.6 |
+| without anticipation | 67.4 | 76.7 | 76.2 | 12.6 | 14.0 | 47.7 |
+| without staleness | 26.9 | 20.0 | 13.7 | 70.8 | 9.0 | 15.9 |
+| with equal relevance | 68.7 | 78.2 | 75.6 | 14.4 | 11.5 | 57.1 |
+| without relevance | 48.8 | 65.2 | 61.5 | 21.5 | 20.0 | 41.5 |
+| round robin over possible places | 53.9 | 67.9 | 66.5 | 23.6 | 13.7 | 46.3 |
+| round robin over all places | 51.4 | 67.8 | 63.6 | 24.9 | 14.1 | 45.6 |
+| oracle | 87.3 | 92.3 | 93.7 | 7.7 | 1.2 | 71.7 |
+
+How far the world follows the votes: an item's kind is drawn with weight votes^k (k 1 = in proportion, the base
+condition). AM minus round robin over possible places (RR) and AM minus with equal relevance (EQ), points, per goal
+(seeds of 30 where the AM is higher), `kitchen_30`, μ 240, `runs/sweep_breakdown/results.csv`:
+
+| k | RR breakfast | RR lunch | RR dinner | EQ breakfast | EQ lunch | EQ dinner |
+|---|---|---|---|---|---|---|
+| -2 | +10.6 (28) | +6.8 (22) | +9.3 (27) | -6.4 (4) | +0.8 (19) | +0.4 (18) |
+| -1 | +12.9 (28) | +4.1 (22) | +9.6 (27) | -7.0 (4) | -0.8 (16) | -1.5 (11) |
+| 0 | +11.6 (28) | +3.8 (19) | +8.8 (27) | -3.2 (12) | -1.5 (14) | -2.1 (8) |
+| 1 | +12.9 (30) | +10.3 (28) | +12.4 (28) | +1.5 (17) | -1.6 (13) | -0.9 (15) |
+| 2 | +15.7 (29) | +12.2 (27) | +13.4 (29) | +1.0 (15) | -0.6 (14) | -0.2 (14) |
+| 4 | +15.3 (30) | +13.0 (30) | +18.0 (30) | +2.5 (19) | -0.6 (11) | +1.3 (19) |
+| 8 | +16.4 (29) | +18.9 (30) | +18.2 (30) | +1.8 (20) | +1.3 (21) | +0.8 (20) |
 
 ![The replay window and RViz](docs/architecture/replay_window_rviz.png)
 

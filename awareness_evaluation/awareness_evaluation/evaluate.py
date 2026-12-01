@@ -25,8 +25,9 @@ from .steps import read, steps
 # 480 s, from about one move per round robin round (244 s over 24 places) to one per eight rounds.
 PERSISTENCES = [240, 480, 960, 1920]
 
-# Chosen: 5, enough to see whether one policy wins in most seeds; every seed's score is in results.csv.
-SEEDS = [1, 2, 3, 4, 5]
+# Chosen: 10, as in sweep_breakdown, enough to see whether one policy wins in most seeds; every seed's score is in
+# results.csv. Seeds 1-5 were used while designing; the reported runs use new ones.
+SEEDS = list(range(101, 111))
 
 SHARES = ['correct', 'wrong', 'unknown', 'all items']
 MINUTE_COLUMNS = [f'minute {m + 1}' for m in range(MINUTES)]

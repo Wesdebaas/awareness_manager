@@ -5,7 +5,7 @@ and breakdown_house.png to runs/sweep_breakdown and prints the votes as a table;
 once scored.
 
 ros2 run awareness_evaluation sweep_breakdown [--seeds 10]
---seeds: seeds 1 to n.
+--seeds: n seeds from FIRST_SEED.
 """
 
 import argparse
@@ -28,12 +28,12 @@ PLACEMENT = 'conceptnet'
 # Chosen: the main evaluation's condition: kitchen_30 (make_house factors 1 and 1), mu 240, the world placed by votes.
 BASE = {'house': (1, 1), 'mu': 240, 'peak': 1}
 # Chosen: mu one value per doubling, from an item moving every 2 s, faster than a drive and a look, to about once in two
-# hours, far beyond breakfast's 1200 s; houses of 30 to 222 places, more places where an item can be (sweep_places);
-# both wide enough to see whether the AM's lead over round robin ends or turns. Peak from a world that puts items where
-# the votes say they are least likely (negative) past the evenly placed world (0) to nearly always the kind with the
-# most votes (8).
+# hours, far beyond breakfast's 1200 s; every house of 30 to 222 places, in steps of 24, more places where an item can
+# be (sweep_places); both wide enough to see whether the AM's lead over round robin ends or turns. Peak from a world
+# that puts items where the votes say they are least likely (negative) past the evenly placed world (0) to nearly
+# always the kind with the most votes (8).
 AXES = {'mu': [2, 4, 8, 15, 30, 60, 120, 240, 480, 960, 1920, 3840, 7680],
-        'house': [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (7, 1), (9, 1)],
+        'house': [(factor, 1) for factor in range(1, 10)],
         'peak': [-2, -1, 0, 1, 2, 4, 8]}
 TITLES = {'mu': 'mu: mean seconds an item stays where it is', 'house': 'places in the house'}
 # Chosen: the goal that starts with nothing known, so it measures finding, not keeping known items up to date.
@@ -41,6 +41,8 @@ GOAL = 'breakfast'
 # The differences in the bottom row: (policy, minus policy, marker, line style).
 DIFFERENCES = [('awareness_manager', 'round_robin_possible_places', 'o', '-'),
                ('awareness_manager', 'awareness_manager_with_equal_relevance', 's', '--')]
+# Chosen: seeds 1-10 were used while designing; the reported runs use new ones.
+FIRST_SEED = 101
 OUT = RUNS.parent / 'sweep_breakdown'
 HEAD = ['possible factor', 'no item factor', 'peak'] + GOAL_COLUMNS
 
@@ -102,8 +104,9 @@ def plot_axis(rows, name, file):
     bottom.set_ylabel('difference (points)\n(above 0: AM better)')
     top.legend(fontsize='small')
     bottom.legend(fontsize='small')
-    base = ', '.join(f'{key} {value}' for key, value in BASE.items() if key != name)
-    top.set_title(f'{base}; dotted: the base condition', fontsize='small')
+    base = {'house': 'kitchen_30', 'mu': f'mu {BASE["mu"]} s', 'peak': f'items placed by votes (k {BASE["peak"]})'}
+    top.set_title(', '.join(text for key, text in base.items() if key != name)
+                  + f', {len(seeds)} seeds; dotted: the base condition', fontsize='small')
     figure.tight_layout()
     figure.savefig(file, dpi=150)
 
@@ -138,7 +141,7 @@ def main():
     for factors in sorted({factors for factors, _, _ in settings} - {(1, 1)}):
         counts = make_house(house(factors), *factors)
         print(f'{house(factors).name}: {sum(counts.values())} places')
-    jobs = [(*setting, seed) for setting in settings for seed in range(1, args.seeds + 1)]
+    jobs = [(*setting, seed) for setting in settings for seed in range(FIRST_SEED, FIRST_SEED + args.seeds)]
     print(f'{len(settings)} conditions x {args.seeds} seeds = {len(jobs)} jobs x {len(POLICIES)} policies')
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []

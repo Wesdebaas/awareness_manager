@@ -1,5 +1,6 @@
-"""The evaluation's figures from results.csv: correct.png, the needed items correct per persistence; states.png, the shares
-correct, wrong and unknown per policy; since_start.png, the needed items correct per minute since a goal became active.
+"""The evaluation's figures from results.csv: correct.png, the needed items correct per persistence for the AM, both
+round robins and the oracle; states.png, the shares correct, wrong and unknown per policy; since_start.png, the needed
+items correct per minute since a goal became active.
 
 ros2 run awareness_evaluation plot [results.csv]
 Default: awareness_evaluation/runs/evaluation/results.csv; the figures are written next to it.
@@ -35,6 +36,9 @@ STYLES = {'awareness_manager': ('#0072B2', 'o', '-'), 'awareness_manager_without
           'round_robin_possible_places': ('#E69F00', 's', '--'), 'round_robin_all_places': ('#009E73', '^', ':'),
           'oracle': ('#000000', 'v', (0, (1, 1)))}
 
+# Chosen: the policies compared with round robin; the variants of the AM are compared per part, in a table.
+COMPARED = ['awareness_manager', 'round_robin_possible_places', 'round_robin_all_places', 'oracle']
+
 # Fill and hatch per state. Chosen: greys and a hatch, so they never look like a policy's colour and read in print.
 STATES = {'correct': ('0.35', ''), 'wrong': ('white', '//'), 'unknown': ('0.8', '')}
 
@@ -61,10 +65,11 @@ def legend_below(figure, axis, room):
 
 
 def correct(rows, file):
-    """One panel per placement: the mean over seeds as a line, every seed as a dot."""
+    """One panel per placement: per compared policy the mean over seeds as a line, every seed as a dot."""
     figure, axes = plt.subplots(1, len(PLACEMENTS), sharey=True, figsize=(10, 5))
+    shifts = [0.06 * (i - (len(COMPARED) - 1) / 2) for i in range(len(COMPARED))]   # dots of the policies side by side
     for axis, placement in zip(axes, PLACEMENTS):
-        for shift, policy in zip((-0.21, -0.15, -0.09, -0.03, 0.03, 0.09, 0.15, 0.21), POLICIES):   # dots of the policies side by side
+        for shift, policy in zip(shifts, COMPARED):
             colour, marker, line = STYLES[policy]
             runs = [row for row in rows if row['placement'] == placement and row['policy'] == policy]
             persistences = sorted({row['persistence'] for row in runs})
@@ -79,7 +84,7 @@ def correct(rows, file):
         axis.set_title(TITLES[placement])
         axis.set_xlabel('persistence μ (s)')
     axes[0].set_ylabel('needed items correct (% of goal time)')
-    legend_below(figure, axes[0], 0.17)
+    legend_below(figure, axes[0], 0.12)
     figure.savefig(file, dpi=150)
 
 
